@@ -23,6 +23,7 @@ J-Space 不是一个简单的 Skill，而是一套推理时认知控制系统；
 - [Core mechanisms](#core-mechanisms--核心机制)
 - [Quick start](#quick-start--快速开始)
 - [Installation](#installation--安装)
+- [dsh plugin](#dsh-plugin--dsh-插件)
 - [Operating modes](#operating-modes--运行模式)
 - [Optional controller](#optional-controller--可选控制器)
 - [Benchmarks](#benchmarks--基准测试)
@@ -172,6 +173,37 @@ target="$skills_directory/j-space"
 if [ -e "$target" ]; then echo "Target already exists: $target" >&2; exit 1; fi
 cp -R ./j-space "$target"
 python3 "$target/scripts/verify_suite.py"
+```
+
+### dsh plugin | dsh 插件
+
+This repository is also a DeepSeek Harness (`dsh`) plugin package. From the repository root, install it into a profile with:
+
+本仓库本身也是一个 DeepSeek Harness（`dsh`）插件包。在仓库根目录执行以下命令即可安装到某个 profile：
+
+```bash
+# from this repository root / 在仓库根目录
+dsh plugin --profile web add .
+```
+
+Or use an absolute path when running from elsewhere:
+
+也可以从其他目录使用绝对路径安装：
+
+```bash
+dsh plugin --profile web add /path/to/J-Space-Cognition-Suite-V3.6
+```
+
+`dsh` reads the `dsh.bundle` manifest in `package.json`, appends `dsh-j-space` to the profile's bundle stack, and the plugin registers `j-space` as a bundled skill (through a skill provider) backed by the packaged `j-space/` directory. After installation, use the skill as `/j-space` or ask the agent to use `j-space`.
+
+`dsh` 会读取 `package.json` 中的 `dsh.bundle` 声明，把 `dsh-j-space` 加入该 profile 的 bundle 层；插件随后通过 skill provider 将 `j-space` 注册为内置 Skill，并以随包的 `j-space/` 目录作为资源根目录。安装后可通过 `/j-space` 或直接要求智能体使用 `j-space`。
+
+To verify the row is active, dump the composed profile config:
+
+可以用以下命令检查组合后的 profile 配置中是否包含该行：
+
+```bash
+dsh --profile web --dump-config | grep -A3 -F "id: j-space"
 ```
 
 After installation, the suite exposes one canonical entry named `j-space`; a host may present it as `/j-space` or select it through its own Skill interface. The Python controller is optional and uses only the standard library.

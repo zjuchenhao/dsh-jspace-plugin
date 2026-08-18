@@ -1,0 +1,9 @@
+# dsh-j-space bundle patch
+#
+# Registers the J-Space Cognition Suite as a bundled skill provider in a dsh
+# profile. This file is applied automatically when the package is installed as
+# a dsh plugin/bundle (the package.json `dsh.bundle.patch` manifest points
+# here).
+- insert:
+    - id: j-space
+      name: 'dsh-j-space'
