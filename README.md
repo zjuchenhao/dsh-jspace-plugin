@@ -210,6 +210,35 @@ After installation, the suite exposes one canonical entry named `j-space`; a hos
 
 安装后，套件只提供一个规范入口 `j-space`；宿主可以将其显示为 `/j-space`，也可以通过自身的 Skill 界面选择它。Python 控制器是可选组件，并且只使用标准库。
 
+### dsh agent preset | dsh 预设
+
+The same package also ships a **dsh agent preset** (`agent-presets/j-space/`): a complete agent-plane composition (derived from dsh's `standard` preset) with the j-space skill bundled inside its own `skills/` directory. Where the plugin makes the skill available to every session, the preset offers it as a session composition — pick "J-Space 模式" in the agent-preset picker and the session starts on a full coding agent whose persona and skill catalog are J-Space oriented, without depending on the plugin being installed.
+
+同一包还附带一个 **dsh agent preset**（`agent-presets/j-space/`）：一套完整的 agent 平面组合（从 dsh 的 `standard` preset 派生），并把 j-space 技能内置在其 `skills/` 目录中。插件让技能对所有会话可用，而 preset 则把它作为会话组合来提供——在 preset 选择器中选择 "J-Space 模式"，新会话就是一个具备 J-Space 风格人设与技能目录的完整编码 Agent，且不依赖插件是否安装。
+
+dsh discovers presets from `<dshHome>/.agent-presets` (the derived user root, always scanned), so installing the preset is a copy into that directory. The package's `postinstall` hook does it automatically; run it manually when pnpm blocks dependency build scripts (pnpm ≥ 10 default):
+
+dsh 从 `<dshHome>/.agent-presets`（派生用户根，始终被扫描）发现 preset，因此安装 preset 就是把它复制到该目录。包的 `postinstall` 钩子会自动执行；当 pnpm（≥10 默认）拦截依赖构建脚本时，可手动运行：
+
+```bash
+# from this repository root / 在仓库根目录
+node scripts/install-preset.mjs
+# or from inside a profile / 或在 profile 内
+node node_modules/dsh-j-space/scripts/install-preset.mjs
+```
+
+The roster re-reads its roots on every call, so the preset appears in the web GUI's agent-preset picker immediately — no restart. To make it the default for new sessions, set the user setting `agent-presets.default: j-space` (GUI settings or the settings document); the shipped default stays `standard`. To remove it, delete `~/.dsh/.agent-presets/j-space`.
+
+Roster 每次调用都会重新读取根目录，因此 preset 会立即出现在 Web 界面的 preset 选择器中，无需重启。若要让它成为新会话默认，请设置用户配置 `agent-presets.default: j-space`（界面设置或配置文档）；出厂默认仍是 `standard`。删除 `~/.dsh/.agent-presets/j-space` 即可卸载。
+
+Installing from GitHub (`dsh plugin --profile web add github:zjuchenhao/dsh-jspace-plugin`) installs the plugin and, when the package's `postinstall` is allowed, the preset too. pnpm ≥ 10 blocks dependency build scripts by default, so on a fresh profile either run `node node_modules/dsh-j-space/scripts/install-preset.mjs` once after the install, or allow the build first (`pnpm approve-builds` in the profile directory, or `allowBuilds` in its `pnpm-workspace.yaml`) and re-run the install.
+
+通过 GitHub 安装（`dsh plugin --profile web add github:zjuchenhao/dsh-jspace-plugin`）会安装插件；只有当包的 `postinstall` 被允许运行时才会顺带安装 preset。pnpm ≥ 10 默认拦截依赖构建脚本，因此在新 profile 上安装后需手动执行一次 `node node_modules/dsh-j-space/scripts/install-preset.mjs`，或先批准构建（在 profile 目录执行 `pnpm approve-builds`，或在 `pnpm-workspace.yaml` 中配置 `allowBuilds`）再重新安装。
+
+Two distribution surfaces, one source tree: the bundled copy under `agent-presets/j-space/skills/j-space` is generated from `j-space/` (`node scripts/sync-preset.mjs`, also the `prepare` hook) and guarded by `tests/test_preset_bundle.py` in CI, so it can never drift from the skill it ships.
+
+两条分发面共用同一份源码树：`agent-presets/j-space/skills/j-space` 下的捆绑副本由 `j-space/` 生成（`node scripts/sync-preset.mjs`，同时也是 `prepare` 钩子），并由 `tests/test_preset_bundle.py` 在 CI 中守护，保证它与所分发的技能永不漂移。
+
 ---
 
 ## Operating modes | 运行模式
@@ -354,8 +383,20 @@ J-Space-Cognition-Suite-V3.6/
 ├── .gitignore                      # excludes local ledger and Python cache state
 ├── LICENSE                         # Apache License 2.0
 ├── README.md                       # bilingual user and evaluation guide
+├── package.json                    # dsh plugin + preset packaging manifest
+├── lib/index.js                    # dsh plugin entry (bundled skill provider)
+├── cordis.patch.yml                # dsh plugin bundle patch
+├── scripts/
+│   ├── sync-preset.mjs             # regenerate the preset's bundled skill
+│   └── install-preset.mjs          # install the preset into $DSH_HOME/.agent-presets
+├── agent-presets/
+│   └── j-space/                    # the dsh agent preset ("J-Space 模式")
+│       ├── preset.yml              # picker display metadata
+│       ├── agent.cordis.yml        # agent-plane composition (standard-derived)
+│       └── skills/j-space/         # generated copy of j-space/ (see scripts/sync-preset.mjs)
 ├── tests/
-│   └── test_jspace.py              # standard-library controller regression tests
+│   ├── test_jspace.py              # standard-library controller regression tests
+│   └── test_preset_bundle.py       # preset packaging + bundle-freshness tests
 └── j-space/
     ├── SKILL.md                    # single entry, gate, routing, invariants
     ├── modules/                    # nine selectively loaded protocols

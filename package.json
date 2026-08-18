@@ -1,6 +1,6 @@
 {
   "name": "dsh-j-space",
-  "version": "3.6.0",
+  "version": "3.6.0-2",
   "description": "J-Space Cognition Suite as a DeepSeek Harness (dsh) plugin: a model-agnostic inference-time cognitive control skill.",
   "type": "module",
   "main": "lib/index.js",
@@ -11,10 +11,18 @@
   "files": [
     "lib/index.js",
     "j-space",
+    "agent-presets",
+    "scripts",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
   ],
+  "scripts": {
+    "prepare": "node scripts/sync-preset.mjs",
+    "postinstall": "node scripts/install-preset.mjs",
+    "sync:preset": "node scripts/sync-preset.mjs",
+    "install:preset": "node scripts/install-preset.mjs"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -24,6 +32,8 @@
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
+    "dsh-preset",
+    "agent-preset",
     "j-space",
     "skill",
     "inference-time-control",
